@@ -1,0 +1,27 @@
+name: Daily Doctor Scraper
+on:
+  schedule:
+    - cron: '0 0 * * *' # প্রতিদিন রাত ১২টায় অটো রান হবে
+  workflow_dispatch: # ম্যানুয়ালি রান করার বাটন
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+      - name: Setup Python
+        uses: actions/setup-python@v2
+        with:
+          python-version: '3.9'
+      - name: Install dependencies
+        run: pip install pandas selenium webdriver-manager
+      - name: Run Script
+        run: python auto_scraper.py
+      - name: Commit result
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add daily_doctors_list.csv
+          git commit -m "Auto Update: $(date)" || exit 0
+          git push
