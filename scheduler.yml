@@ -1,0 +1,33 @@
+name: Daily Doctor Scraper
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # প্রতিদিন বাংলাদেশ সময় ভোর ৬টা (UTC 00:00) তে চলবে
+  workflow_dispatch: # আপনি নিজেও যখন খুশি বাটন টিপে এটি চালু করতে পারবেন
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Scraper
+        run: python auto_scraper.py
+
+      - name: Commit and Push changes
+        run: |
+          git config --global user.name "GitHub Action Bot"
+          git config --global user.email "action@github.com"
+          git add daily_doctors_list.csv
+          git commit -m "Auto Update: $(date)" || echo "No changes to commit"
+          git push
